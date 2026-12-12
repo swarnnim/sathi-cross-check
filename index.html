@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sathi Cross-Check — Scholarship Application Verifier</title>
+<meta name="description" content="Cross-checks conflicting scholarship sources, flags Defective-risk items with citations, and builds a dated action plan behind a human approval gate.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <h1>Sathi Cross-Check</h1>
+    <p>A cross-check agent for scholarship applications. It compares your 2–3 sources (portal card, state notice, institute notice), flags every conflict with its exact source line, proposes the safer action — and stops for <b>your</b> approval before anything enters your plan. It never submits for you and never invents a fact.</p>
+    <div class="badges"><span>Agentic AI · CodeEncoders India 2026</span><span>Zero cost · works offline</span><span>No invented facts</span><span>Human approval gate</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="card" id="step1">
+    <h2><span class="step">Step 1</span>Scheme &amp; your profile</h2>
+    <p class="sub">Pick the scheme template, then answer five profile questions. The risk-check details below them power the name-match, certificate-validity and bank-seeding checks.</p>
+    <div class="grid">
+      <div><label class="f" for="template">Scheme template</label>
+        <select id="template">
+          <option value="nsp_post_matric">NSP Post-Matric Scholarship</option>
+          <option value="central_sector">Central Sector Scheme (CSSS)</option>
+          <option value="generic_state">Generic State Portal Scholarship</option>
+        </select></div>
+      <div><label class="f" for="apptype">Q1 · Application type</label>
+        <select id="apptype"><option value="fresh">Fresh</option><option value="renewal">Renewal</option></select></div>
+      <div><label class="f" for="category">Q2 · Category</label>
+        <select id="category"><option>General</option><option>OBC</option><option>SC</option><option>ST</option><option>EWS</option><option>Minority</option></select></div>
+      <div><label class="f" for="state">Q3 · State</label><input type="text" id="state" placeholder="e.g. Gujarat"></div>
+      <div><label class="f" for="course">Q4 · Course level</label>
+        <select id="course"><option>Class 11–12</option><option>Diploma</option><option>Undergraduate</option><option>Postgraduate</option></select></div>
+    </div>
+    <h3>Q5 · Documents you already have in hand</h3>
+    <div class="checks" id="docsInHand"></div>
+    <h3>Risk-check details (used only for the checks named)</h3>
+    <div class="grid">
+      <div><label class="f" for="nameAadhaar">Name exactly as on Aadhaar</label><input type="text" id="nameAadhaar" autocomplete="off"></div>
+      <div><label class="f" for="nameMarksheet">Name exactly as on marksheet</label><input type="text" id="nameMarksheet" autocomplete="off"></div>
+      <div><label class="f" for="nameBank">Name exactly as on bank account</label><input type="text" id="nameBank" autocomplete="off"></div>
+      <div><label class="f" for="certDate">Income certificate issue date</label><input type="date" id="certDate"></div>
+      <div><label class="f" for="seeded">Bank account Aadhaar-seeded for scholarship payment?</label>
+        <select id="seeded"><option value="unknown">Not sure</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+    </div>
+  </section>
+
+  <section class="card" id="step2">
+    <h2><span class="step">Step 2</span>Your sources</h2>
+    <p class="sub">Paste the text of 2–3 sources about the same scheme — the portal scheme card, the state-portal page, your institute notice. Every fact Sathi uses is quoted back to you with its source. New to this? Load the sample pack: three deliberately conflicting sources so you can watch the conflicts get caught.</p>
+    <div class="row no-print">
+      <button class="btn primary" id="loadSample">Load sample pack (conflicting sources)</button>
+      <button class="btn" id="clearSources">Clear</button>
+    </div>
+    <div id="sources"></div>
+    <div class="row no-print">
+      <button class="btn" id="addSource">+ Add another source</button>
+      <button class="btn primary" id="runCheck">Run cross-check →</button>
+    </div>
+    <p class="sub" id="runHint">Tip: a source that is empty or unreadable is marked “unverified” — Sathi never guesses from it.</p>
+  </section>
+
+  <section class="card hidden" id="step3">
+    <h2><span class="step">Step 3</span>Findings &amp; human approval gate</h2>
+    <p class="sub">Blockers first. For every proposed safer action, choose <b>Approve</b>, <b>Edit</b> or <b>Reject</b>. Only approved actions enter your checklist — unapproved proposals never do.</p>
+    <div class="stats" id="stats"></div>
+    <div class="row no-print">
+      <button class="btn small" id="approveBlockers">Approve all blockers</button>
+      <button class="btn small" id="approveAll">Approve all</button>
+      <span class="status" id="gateCount"></span>
+    </div>
+    <div id="findings"></div>
+    <div class="row no-print"><button class="btn primary" id="buildPlan">Build my dated checklist →</button></div>
+  </section>
+
+  <section class="card hidden" id="step4">
+    <h2><span class="step">Step 4</span>Your dated checklist &amp; evidence sheet</h2>
+    <p class="sub">Carry this to the portal and your institute. You submit personally on the official portal — Sathi Cross-Check never submits for you.</p>
+    <div class="row no-print"><button class="btn primary" onclick="window.print()">Print / save as PDF</button></div>
+    <h3>Dated action checklist</h3>
+    <ul class="checklist" id="checklist"></ul>
+    <h3>Evidence sheet — every fact and where it came from</h3>
+    <div style="overflow-x:auto"><table id="evidence"><thead><tr><th>Fact</th><th>Value</th><th>Source</th><th>Exact source line</th></tr></thead><tbody></tbody></table></div>
+    <div class="note" style="margin-top:14px"><b>No invented facts:</b> anything not in your sources is flagged “not found in your sources” above — check the official scheme card for it. Sathi Cross-Check does not predict eligibility and does not submit applications.</div>
+  </section>
+
+  <footer>
+    Sathi Cross-Check · CodeEncoders India 2026 (Agentic AI) · Built 11 Dec 2026 inside the Round 2 window with AI coding assistance, disclosed in the project PDF and README. Deterministic extraction — no LLM calls, no API keys, works offline from this page.
+  </footer>
+</div>
+
+<script src="engine.js"></script>
+<script>
+(function(){
+  "use strict";
+  const E = window.SathiEngine;
+  const $ = id => document.getElementById(id);
+  const DOCS = ["Aadhaar Card","Income Certificate","Caste Certificate","Marksheet","Bank Passbook","Bonafide Certificate","Fee Receipt","Domicile Certificate","Photograph","Migration Certificate"];
+  $("docsInHand").innerHTML = DOCS.map(d =>
+    '<label><input type="checkbox" value="'+d+'"> '+d+'</label>').join("");
+
+  let sourceCount = 0;
+  function addSource(name, text){
+    sourceCount++;
+    const div = document.createElement("div");
+    div.className = "src"; div.style.marginTop = "14px";
+    div.innerHTML = '<label class="f">Source name</label>' +
+      '<input type="text" class="src-name" value="">' +
+      '<label class="f" style="margin-top:8px">Source text (paste the scheme card / notice text)</label>' +
+      '<textarea class="src-text" placeholder="Paste source text here…"></textarea>';
+    div.querySelector(".src-name").value = name || ("Source " + sourceCount);
+    div.querySelector(".src-text").value = text || "";
+    $("sources").appendChild(div);
+    return div;
+  }
+  addSource("Source A — NSP Scheme Card"); addSource("Source B — State Portal Notice"); addSource("Source C — Institute Notice");
+
+  $("addSource").addEventListener("click", () => addSource());
+  $("clearSources").addEventListener("click", () => { document.querySelectorAll(".src-text").forEach(t => t.value = ""); });
+
+  $("loadSample").addEventListener("click", () => {
+    const pack = E.SAMPLE_PACK;
+    $("template").value = "nsp_post_matric";
+    $("apptype").value = pack.profile.applicationType;
+    $("category").value = pack.profile.category;
+    $("state").value = pack.profile.state;
+    $("course").value = pack.profile.courseLevel;
+    document.querySelectorAll("#docsInHand input").forEach(cb => cb.checked = pack.profile.documentsInHand.includes(cb.value));
+    $("nameAadhaar").value = pack.profile.nameAadhaar;
+    $("nameMarksheet").value = pack.profile.nameMarksheet;
+    $("nameBank").value = pack.profile.nameBank;
+    $("certDate").value = pack.profile.incomeCertIssueDate;
+    $("seeded").value = pack.profile.bankSeeded;
+    const names = document.querySelectorAll(".src-name"), texts = document.querySelectorAll(".src-text");
+    pack.sources.forEach((s, i) => { if (names[i]) { names[i].value = s.name; texts[i].value = s.text; } });
+    $("runHint").textContent = "Sample pack loaded: three sources that disagree on dates, documents and file rules, plus a profile with a name mismatch, an old income certificate and an unseeded bank account. Now run the cross-check.";
+    $("runCheck").focus();
+  });
+
+  let result = null;
+  const sevLabel = { blocks: "Blocks submission", defective: "Risks Defective", informational: "Informational" };
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+  function readProfile(){
+    return {
+      applicationType: $("apptype").value, category: $("category").value, state: $("state").value,
+      courseLevel: $("course").value,
+      documentsInHand: [...document.querySelectorAll("#docsInHand input:checked")].map(cb => cb.value),
+      nameAadhaar: $("nameAadhaar").value, nameMarksheet: $("nameMarksheet").value, nameBank: $("nameBank").value,
+      incomeCertIssueDate: $("certDate").value || null, bankSeeded: $("seeded").value
+    };
+  }
+
+  function updateGateCount(){
+    if (!result) return;
+    const ok = result.proposals.filter(p => p.status === "approved" || p.status === "edited").length;
+    $("gateCount").textContent = ok + " of " + result.proposals.length + " proposals approved";
+  }
+
+  $("runCheck").addEventListener("click", () => {
+    const extractions = [...document.querySelectorAll(".src")].map(div =>
+      E.extractFacts(div.querySelector(".src-name").value.trim() || "Unnamed source", div.querySelector(".src-text").value));
+    const today = new Date().toISOString().slice(0,10);
+    result = E.crossCheck(extractions, readProfile(), $("template").value, today);
+    const f = result.findings;
+    $("stats").innerHTML =
+      '<div class="stat"><b>' + f.filter(x=>x.severity==="blocks").length + '</b>Blockers</div>' +
+      '<div class="stat"><b>' + f.filter(x=>x.type==="conflict").length + '</b>Conflicts</div>' +
+      '<div class="stat"><b>' + f.filter(x=>x.type==="gap"||x.type==="missing_fact").length + '</b>Gaps / missing facts</div>' +
+      '<div class="stat"><b>' + f.filter(x=>x.type==="risk").length + '</b>Profile risks</div>' +
+      '<div class="stat"><b>' + result.facts.length + '</b>Facts with citations</div>';
+    const propByTitle = {};
+    result.proposals.forEach(p => propByTitle[p.title] = p);
+    $("findings").innerHTML = f.map(x => {
+      const p = propByTitle[x.title];
+      const cites = x.citations.length ? '<ul class="cites">' + x.citations.map(c =>
+        '<li><b>' + esc(c.source) + '</b> — “' + esc(c.span) + '”</li>').join("") + '</ul>' : "";
+      let gate = "";
+      if (p) {
+        gate = '<div class="safer"><b>Safer action proposed:</b> <span class="act">' + esc(p.action) + '</span></div>' +
+          '<div class="gate" data-pid="' + p.id + '">' +
+          '<button class="btn small approve" aria-pressed="false">Approve</button>' +
+          '<button class="btn small edit">Edit</button>' +
+          '<button class="btn small reject" aria-pressed="false">Reject</button>' +
+          '<span class="status">Pending your decision</span></div>' +
+          '<textarea class="editbox hidden" aria-label="Edit proposed action"></textarea>';
+      } else {
+        gate = '<div class="safer"><b>Plan:</b> ' + esc(x.saferAction) + '</div>';
+      }
+      return '<div class="finding ' + x.severity + '"><h4>' + esc(x.title) + ' <span class="sev ' + x.severity + '">' + sevLabel[x.severity] + '</span></h4>' +
+        '<div>' + esc(x.detail) + '</div>' + cites + gate + '</div>';
+    }).join("") || '<p>No findings — add sources and run again.</p>';
+    document.querySelectorAll(".gate").forEach(g => {
+      const p = result.proposals.find(x => x.id === g.dataset.pid);
+      const status = g.querySelector(".status");
+      const editbox = g.parentElement.querySelector(".editbox");
+      const set = (st, label, cls) => { p.status = st; status.textContent = label; status.className = "status " + cls;
+        g.querySelector(".approve").setAttribute("aria-pressed", st === "approved" || st === "edited");
+        g.querySelector(".reject").setAttribute("aria-pressed", st === "rejected"); updateGateCount(); };
+      g.querySelector(".approve").addEventListener("click", () => set("approved", "Approved — enters your checklist", "approved"));
+      g.querySelector(".reject").addEventListener("click", () => set("rejected", "Rejected — kept out of your checklist", "rejected"));
+      g.querySelector(".edit").addEventListener("click", () => {
+        if (editbox.classList.contains("hidden")) { editbox.value = p.action; editbox.classList.remove("hidden"); editbox.focus(); }
+        else { p.action = editbox.value.trim() || p.action; g.parentElement.querySelector(".act").textContent = p.action; editbox.classList.add("hidden"); set("edited", "Edited & approved — your wording enters the checklist", "edited"); }
+      });
+    });
+    $("step3").classList.remove("hidden");
+    $("step4").classList.add("hidden");
+    updateGateCount();
+    $("step3").scrollIntoView({behavior:"smooth"});
+  });
+
+  function approveWhere(pred){
+    if (!result) return;
+    result.proposals.forEach(p => { if (pred(p)) p.status = "approved"; });
+    document.querySelectorAll(".gate").forEach(g => {
+      const p = result.proposals.find(x => x.id === g.dataset.pid);
+      if (p.status === "approved") { g.querySelector(".status").textContent = "Approved — enters your checklist"; g.querySelector(".status").className = "status approved"; g.querySelector(".approve").setAttribute("aria-pressed","true"); g.querySelector(".reject").setAttribute("aria-pressed","false"); }
+    });
+    updateGateCount();
+  }
+  $("approveBlockers").addEventListener("click", () => approveWhere(p => p.severity === "blocks"));
+  $("approveAll").addEventListener("click", () => approveWhere(() => true));
+
+  $("buildPlan").addEventListener("click", () => {
+    if (!result) return;
+    const approved = result.proposals.filter(p => p.status === "approved" || p.status === "edited");
+    const today = new Date().toISOString().slice(0,10);
+    const items = E.buildChecklist(approved, result.operative, today);
+    $("checklist").innerHTML = items.map(it =>
+      '<li><span class="due' + (it.overdue ? " overdue" : "") + '">' + esc(it.dueLabel) + (it.overdue ? " · overdue" : "") + '</span><span>' + esc(it.text) + '</span></li>').join("");
+    const fieldLabel = { submission_deadline:"Submission deadline", institute_verification:"Institute verification", state_verification:"State verification", defect_deadline:"Defect-correction deadline", document:"Required document", file_max_kb:"Max file size", file_formats:"File formats", income_cert_validity_years:"Income certificate validity", certificate_rule_date:"Certificate issue rule", eligibility_line:"Eligibility line (verbatim)", other_date:"Other date" };
+    document.querySelector("#evidence tbody").innerHTML = result.facts.map(f =>
+      '<tr><td>' + esc(fieldLabel[f.field] || f.field) + '</td><td>' + esc(f.display) + '</td><td>' + esc(f.source) + '</td><td>“' + esc(f.span) + '”</td></tr>').join("");
+    $("step4").classList.remove("hidden");
+    $("step4").scrollIntoView({behavior:"smooth"});
+  });
+})();
+</script>
+</body>
+</html>
